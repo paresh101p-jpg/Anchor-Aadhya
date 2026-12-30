@@ -150,10 +150,22 @@ def make_callout_overlay(callout_text, out_png, width=1920, height=1080):
 
 def download_and_prepare_image(url, out_jpg, target_w=1920, target_h=1080, clean_watermark=True):
     raw_path = out_jpg + ".download"
-    resp = requests.get(url, timeout=45)
-    resp.raise_for_status()
-    with open(raw_path, "wb") as f:
-        f.write(resp.content)
+    headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"}
+    last_err = None
+    for attempt in range(4):
+        try:
+            resp = requests.get(url, headers=headers, timeout=45)
+            resp.raise_for_status()
+            with open(raw_path, "wb") as f:
+                f.write(resp.content)
+            last_err = None
+            break
+        except Exception as e:
+            last_err = e
+            if attempt < 3:
+                time.sleep(2 * (attempt + 1))
+    if last_err is not None:
+        raise last_err
 
     # First remove Google Flow watermark on original uncropped image
     if clean_watermark:
