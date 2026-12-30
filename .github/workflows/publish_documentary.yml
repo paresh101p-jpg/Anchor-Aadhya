@@ -18,7 +18,7 @@ on:
         type: boolean
 
   schedule:
-    - cron: '30 12 * * *' # Daily at 06:00 PM IST (12:30 UTC)
+    - cron: '37 3 * * 0' # Every Sunday at 09:07 AM IST (03:37 AM UTC)
 
 concurrency:
   group: aadhya-doc-publisher
