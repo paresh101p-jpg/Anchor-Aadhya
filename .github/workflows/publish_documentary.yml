@@ -56,6 +56,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_PRIVACY_STATUS: ${{ inputs.privacy_status || 'public' }}
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: |

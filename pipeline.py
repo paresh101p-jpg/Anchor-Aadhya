@@ -168,7 +168,7 @@ def extract_callout_text(seg):
     return ""
 
 
-def make_callout_overlay(callout_text, out_png, width=1920, height=1080):
+def make_callout_overlay(callout_text, out_png, width=1280, height=720):
     """Creates a transparent RGBA PNG with a sleek documentary lower-third callout badge."""
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -179,17 +179,17 @@ def make_callout_overlay(callout_text, out_png, width=1920, height=1080):
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     ):
         if os.path.exists(fp):
-            font = ImageFont.truetype(fp, 40)
+            font = ImageFont.truetype(fp, 30)
             break
     if font is None:
         font = ImageFont.load_default()
 
     bbox = draw.textbbox((0, 0), callout_text, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    pad_x, pad_y = 32, 18
+    pad_x, pad_y = 24, 14
     box_w = tw + pad_x * 2
     box_h = th + pad_y * 2
-    x0, y0 = 72, height - box_h - 68
+    x0, y0 = 42, height - box_h - 42
 
     # Glassmorphic dark pill with gold accent bar
     draw.rounded_rectangle([x0, y0, x0 + box_w, y0 + box_h], radius=14, fill=(15, 18, 28, 205))
