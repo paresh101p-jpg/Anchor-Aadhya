@@ -63,7 +63,59 @@ async def _edge_tts_save(text, out_mp3):
     await communicate.save(out_mp3)
 
 
+def _gemini_tts_save(text, out_wav):
+    """Generates warm, natural Indian female Hindi narration via Gemini TTS API."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return False
+    import base64
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={api_key}"
+    payload = {
+        "contents": [{
+            "parts": [{
+                "text": (
+                    "Read this Hindi documentary narration naturally as a warm, engaging, "
+                    "expressive Indian woman anchor (no robotic monotone, natural pauses):\n\n"
+                    + text
+                )
+            }]
+        }],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {"voiceName": "Kore"}
+                }
+            }
+        }
+    }
+    resp = requests.post(url, json=payload, timeout=60)
+    resp.raise_for_status()
+    data = resp.json()
+    part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+    pcm_bytes = base64.b64decode(part["data"])
+    raw_pcm = out_wav + ".pcm"
+    with open(raw_pcm, "wb") as f:
+        f.write(pcm_bytes)
+    run_cmd(
+        [
+            "ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", raw_pcm,
+            "-af", "bass=g=1.5:f=150,treble=g=1.2:f=3200,acompressor=threshold=-18dB:ratio=2.2,apad=pad_dur=0.22",
+            "-ar", "44100", "-ac", "2", out_wav,
+        ],
+        desc="gemini voice mastering",
+    )
+    if os.path.exists(raw_pcm):
+        os.remove(raw_pcm)
+    return True
+
+
 def synthesize_voice(text, out_wav):
+    try:
+        if _gemini_tts_save(text, out_wav):
+            return
+    except Exception as e:
+        print(f"  ⚠️ Gemini TTS fallback to edge-tts: {e}", flush=True)
     raw_mp3 = out_wav.replace(".wav", "_raw.mp3")
     asyncio.run(_edge_tts_save(text, raw_mp3))
     run_cmd(
@@ -86,23 +138,21 @@ def remove_google_flow_watermark(bgr_img):
     h, w = bgr_img.shape[:2]
     mask = np.zeros((h, w), dtype=np.uint8)
 
-    # Bottom-right corner zone (~10% width x ~8% height) where Google Flow places its star/logo
-    x1 = max(0, int(w * 0.89))
-    y1 = max(0, int(h * 0.91))
+    # Expanded bottom-right corner zone (~14% width x ~13% height) covering Flow/Gemini star & badge
+    x1 = max(0, int(w * 0.86))
+    y1 = max(0, int(h * 0.87))
     roi = bgr_img[y1:h, x1:w]
 
-    # Detect bright/white/semi-transparent watermark pixels + slight dilation
     gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
-    edges = cv2.Canny(gray, 40, 140)
-    bright = (gray > 185).astype(np.uint8) * 255
+    edges = cv2.Canny(gray, 25, 90)
+    bright = (gray > 155).astype(np.uint8) * 255
     combined = cv2.bitwise_or(edges, bright)
-    kernel = np.ones((5, 5), np.uint8)
+    kernel = np.ones((7, 7), np.uint8)
     combined = cv2.dilate(combined, kernel, iterations=2)
 
-    # Ensure at least the standard corner badge area is cleanly inpainted if edges exist
     if np.count_nonzero(combined) > 10:
         mask[y1:h, x1:w] = combined
-        return cv2.inpaint(bgr_img, mask, inpaintRadius=5, flags=cv2.INPAINT_TELEA)
+        return cv2.inpaint(bgr_img, mask, inpaintRadius=7, flags=cv2.INPAINT_TELEA)
     return bgr_img
 
 
