@@ -42,10 +42,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install FFmpeg
+      - name: Install FFmpeg & Hindi Fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-deva
 
       - name: Install Python Dependencies
         run: pip install -r requirements.txt
@@ -65,7 +65,7 @@ jobs:
       - name: Cleanup & Commit Queue State
         if: always()
         run: |
-          rm -rf work metadata_*.json run_pipeline.log
+          rm -rf work metadata_*.json run_pipeline.log *.mp4 *.wav *.mp3 *.jpg
           git config user.name "Anchor Aadhya Bot"
           git config user.email "bot@anchoraadhya.com"
           git add queue/pending_jobs.json queue/completed_jobs.json

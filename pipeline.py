@@ -1,25 +1,29 @@
 # -*- coding: utf-8 -*-
 """
 Anchor Aadhya — Documentary (10+ Min) & Companion Short Publisher
-Reads the next queued job from queue/pending_jobs.json:
-1. Synthesizes natural female Hindi voiceover per segment (40-50+ segments).
-2. Downloads all Catbox images and syncs each image to its exact segment duration with Ken Burns motion.
-3. Mixes subtle ducked BGM (assets/bgm.mp3) and renders 1080p 16:9 documentary MP4.
-4. Uploads the main documentary to YouTube and captures its URL.
-5. Renders a 9:16 companion YouTube Short with hook + main video URL in description & comment, and uploads it.
-6. Updates queue/pending_jobs.json & queue/completed_jobs.json and cleans up temp files.
+1. Reads next job from queue/pending_jobs.json.
+2. Downloads 40-50+ Catbox images and removes Google Flow corner watermark via OpenCV inpainting (ZERO cropping).
+3. Synthesizes natural female Hindi voiceover per segment (hi-IN-SwaraNeural + studio EQ).
+4. Applies script-driven animations: varied camera motion (zoom-in, zoom-out, pan-left, pan-right),
+   cinematic vignette, smooth fades, and animated documentary callout badges for key facts/numbers.
+5. Uploads 10+ min 1080p documentary to YouTube, then renders & uploads a 9:16 companion Short
+   with the main video URL in both description and pinned/author comment.
+6. Auto-deletes all temporary video/audio/image files after upload.
 """
 
 import os
+import re
 import sys
 import json
 import asyncio
 import shutil
 import subprocess
 from datetime import datetime, timezone
+import numpy as np
+import cv2
 import requests
 import edge_tts
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from youtube_uploader import upload_direct_video
 
@@ -61,7 +65,6 @@ async def _edge_tts_save(text, out_mp3):
 def synthesize_voice(text, out_wav):
     raw_mp3 = out_wav.replace(".wav", "_raw.mp3")
     asyncio.run(_edge_tts_save(text, raw_mp3))
-    # Warm studio EQ + gentle compression for natural female documentary delivery
     run_cmd(
         [
             "ffmpeg", "-y", "-i", raw_mp3,
@@ -74,51 +77,155 @@ def synthesize_voice(text, out_wav):
         os.remove(raw_mp3)
 
 
-def download_and_prepare_image(url, out_jpg, target_w=1920, target_h=1080):
+def remove_google_flow_watermark(bgr_img):
+    """
+    Removes Google Flow / Gemini star watermark in bottom-right corner using
+    OpenCV Telea inpainting WITHOUT cropping any part of the image.
+    """
+    h, w = bgr_img.shape[:2]
+    mask = np.zeros((h, w), dtype=np.uint8)
+
+    # Bottom-right corner zone (~10% width x ~8% height) where Google Flow places its star/logo
+    x1 = max(0, int(w * 0.89))
+    y1 = max(0, int(h * 0.91))
+    roi = bgr_img[y1:h, x1:w]
+
+    # Detect bright/white/semi-transparent watermark pixels + slight dilation
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, 40, 140)
+    bright = (gray > 185).astype(np.uint8) * 255
+    combined = cv2.bitwise_or(edges, bright)
+    kernel = np.ones((5, 5), np.uint8)
+    combined = cv2.dilate(combined, kernel, iterations=2)
+
+    # Ensure at least the standard corner badge area is cleanly inpainted if edges exist
+    if np.count_nonzero(combined) > 10:
+        mask[y1:h, x1:w] = combined
+        return cv2.inpaint(bgr_img, mask, inpaintRadius=5, flags=cv2.INPAINT_TELEA)
+    return bgr_img
+
+
+def extract_callout_text(seg):
+    """Extracts an optional short callout/stat from segment metadata or script text."""
+    if seg.get("highlight"):
+        return str(seg["highlight"]).strip()[:48]
+    text = seg.get("text", "")
+    # Look for years or impactful numbers (e.g. 1947, 1000, 99%)
+    m = re.search(r"\b(\d{4}|\d+[%+]|\d+\s?(?:करोड़|लाख|साल|हज़ार|million|billion))\b", text)
+    if m:
+        return m.group(0)
+    return ""
+
+
+def make_callout_overlay(callout_text, out_png, width=1920, height=1080):
+    """Creates a transparent RGBA PNG with a sleek documentary lower-third callout badge."""
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    font = None
+    for fp in (
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    ):
+        if os.path.exists(fp):
+            font = ImageFont.truetype(fp, 40)
+            break
+    if font is None:
+        font = ImageFont.load_default()
+
+    bbox = draw.textbbox((0, 0), callout_text, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    pad_x, pad_y = 32, 18
+    box_w = tw + pad_x * 2
+    box_h = th + pad_y * 2
+    x0, y0 = 72, height - box_h - 68
+
+    # Glassmorphic dark pill with gold accent bar
+    draw.rounded_rectangle([x0, y0, x0 + box_w, y0 + box_h], radius=14, fill=(15, 18, 28, 205))
+    draw.rectangle([x0, y0 + 8, x0 + 7, y0 + box_h - 8], fill=(255, 200, 45, 255))
+    draw.text((x0 + pad_x, y0 + pad_y - 2), callout_text, font=font, fill=(255, 255, 255, 255))
+    img.save(out_png, "PNG")
+
+
+def download_and_prepare_image(url, out_jpg, target_w=1920, target_h=1080, clean_watermark=True):
     raw_path = out_jpg + ".download"
     resp = requests.get(url, timeout=45)
     resp.raise_for_status()
     with open(raw_path, "wb") as f:
         f.write(resp.content)
 
+    # First remove Google Flow watermark on original uncropped image
+    if clean_watermark:
+        bgr = cv2.imread(raw_path)
+        if bgr is not None:
+            bgr = remove_google_flow_watermark(bgr)
+            cv2.imwrite(raw_path, bgr)
+
+    # Fit without cropping important content (letterbox-free cover only if aspect differs, else direct resize)
     with Image.open(raw_path) as im:
         im = im.convert("RGB")
-        # Scale & center-crop to exact 16:9 (or target aspect) cleanly
         src_w, src_h = im.size
         target_ratio = target_w / target_h
         src_ratio = src_w / src_h
-        if src_ratio > target_ratio:
-            new_h = target_h
-            new_w = int(target_h * src_ratio)
+        if abs(src_ratio - target_ratio) < 0.05:
+            im = im.resize((target_w, target_h), Image.Resampling.LANCZOS)
         else:
-            new_w = target_w
-            new_h = int(target_w / src_ratio)
-        im = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
-        left = (new_w - target_w) // 2
-        top = (new_h - target_h) // 2
-        im = im.crop((left, top, left + target_w, top + target_h))
+            # Pad with blurred version instead of cropping so 0% of the image is lost
+            bg = im.resize((target_w, target_h), Image.Resampling.LANCZOS)
+            scale = min(target_w / src_w, target_h / src_h)
+            fg = im.resize((int(src_w * scale), int(src_h * scale)), Image.Resampling.LANCZOS)
+            bg.paste(fg, ((target_w - fg.width) // 2, (target_h - fg.height) // 2))
+            im = bg
         im.save(out_jpg, "JPEG", quality=93)
 
     if os.path.exists(raw_path):
         os.remove(raw_path)
 
 
-def render_kenburns_segment(img_path, wav_path, out_mp4, idx):
+def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
     dur = get_audio_duration(wav_path)
     frames = max(25, int(round(dur * 25)))
-    # Alternate subtle zoom-in and zoom-out for cinematic documentary feel
-    if idx % 2 == 0:
-        z_expr = "min(zoom+0.0005,1.12)"
-    else:
-        z_expr = "if(lte(zoom,1.0),1.12,max(1.001,zoom-0.0005))"
+    fade_out_st = max(0.2, dur - 0.35)
 
-    vf = (
-        f"scale=2240:1260,"
-        f"zoompan=z='{z_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25,"
-        f"format=yuv420p"
-    )
-    run_cmd(
-        [
+    # 4 varied documentary camera motions
+    mode = idx % 4
+    if mode == 0:
+        # Smooth Zoom-In
+        zp = f"zoompan=z='min(zoom+0.0006,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25"
+    elif mode == 1:
+        # Smooth Zoom-Out
+        zp = f"zoompan=z='if(lte(zoom,1.0),1.14,max(1.001,zoom-0.0006))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25"
+    elif mode == 2:
+        # Pan Left -> Right
+        zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*min(1,on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25"
+    else:
+        # Pan Right -> Left
+        zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*(1-min(1,on/{frames}))':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25"
+
+    callout = extract_callout_text(seg)
+    callout_png = img_path.replace(".jpg", "_callout.png")
+
+    if callout:
+        make_callout_overlay(callout, callout_png)
+        fc = (
+            f"[0:v]scale=2240:1260,{zp},vignette=PI/5,fade=t=in:st=0:d=0.35,fade=t=out:st={fade_out_st:.2f}:d=0.35[base];"
+            f"[2:v]format=rgba,fade=t=in:st=0.4:d=0.4:alpha=1,fade=t=out:st={max(0.5, dur-0.6):.2f}:d=0.4:alpha=1[ov];"
+            f"[base][ov]overlay=0:0,format=yuv420p[vout]"
+        )
+        cmd = [
+            "ffmpeg", "-y",
+            "-loop", "1", "-i", img_path,
+            "-i", wav_path,
+            "-loop", "1", "-t", f"{dur:.3f}", "-i", callout_png,
+            "-filter_complex", fc,
+            "-map", "[vout]", "-map", "1:a",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+            "-c:a", "aac", "-b:a", "192k",
+            "-shortest", out_mp4,
+        ]
+    else:
+        vf = f"scale=2240:1260,{zp},vignette=PI/5,fade=t=in:st=0:d=0.35,fade=t=out:st={fade_out_st:.2f}:d=0.35,format=yuv420p"
+        cmd = [
             "ffmpeg", "-y",
             "-loop", "1", "-i", img_path,
             "-i", wav_path,
@@ -126,13 +233,15 @@ def render_kenburns_segment(img_path, wav_path, out_mp4, idx):
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
             "-c:a", "aac", "-b:a", "192k",
             "-shortest", out_mp4,
-        ],
-        desc=f"render segment {idx}",
-    )
+        ]
+
+    run_cmd(cmd, desc=f"render segment {idx}")
+    if os.path.exists(callout_png):
+        os.remove(callout_png)
     return dur
 
 
-def render_companion_short(short_cfg, image_paths, main_video_url, out_mp4):
+def render_companion_short(short_cfg, image_paths, out_mp4):
     hook_text = short_cfg.get("hook_text", "").strip()
     if not hook_text:
         hook_text = "क्या आप इस हैरान कर देने वाले सच के बारे में जानते हैं? पूरा वीडियो देखने के लिए कमेंट में लिंक चेक करें!"
@@ -147,10 +256,11 @@ def render_companion_short(short_cfg, image_paths, main_video_url, out_mp4):
     clip_list = []
     for i, img in enumerate(chosen_imgs):
         seg_mp4 = os.path.join(WORK_DIR, f"short_seg_{i:02d}.mp4")
+        frames = max(25, int(round(per_img_dur * 25)))
         vf = (
             "split[bg][fg];"
             "[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5,eq=brightness=-0.08:saturation=1.15[b];"
-            "[fg]scale=1040:1750:force_original_aspect_ratio=decrease,pad=1044:ih+4:2:2:black@0.4[f];"
+            f"[fg]scale=1040:1750:force_original_aspect_ratio=decrease,zoompan=z='min(zoom+0.0007,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1040x585:fps=25,pad=1044:ih+4:2:2:black@0.4[f];"
             "[b][f]overlay=(W-w)/2:(H-h)/2,format=yuv420p"
         )
         run_cmd(
@@ -197,9 +307,14 @@ def render_companion_short(short_cfg, image_paths, main_video_url, out_mp4):
         )
 
 
-def process_job(job):
+def cleanup_work_dir():
     if os.path.exists(WORK_DIR):
-        shutil.rmtree(WORK_DIR)
+        shutil.rmtree(WORK_DIR, ignore_errors=True)
+    print("🧹 Auto-cleaned all temporary video, audio, and image files.", flush=True)
+
+
+def process_job(job):
+    cleanup_work_dir()
     os.makedirs(os.path.join(WORK_DIR, "images"), exist_ok=True)
     os.makedirs(os.path.join(WORK_DIR, "audio"), exist_ok=True)
     os.makedirs(os.path.join(WORK_DIR, "clips"), exist_ok=True)
@@ -224,8 +339,8 @@ def process_job(job):
         wav_path = os.path.join(WORK_DIR, "audio", f"seg_{idx:03d}.wav")
         clip_path = os.path.join(WORK_DIR, "clips", f"seg_{idx:03d}.mp4")
 
-        print(f"  [{idx+1}/{len(segments)}] Downloading image & synthesizing voice...", flush=True)
-        download_and_prepare_image(img_url, img_path)
+        print(f"  [{idx+1}/{len(segments)}] Downloading, removing watermark, synthesizing voice & animating...", flush=True)
+        download_and_prepare_image(img_url, img_path, clean_watermark=True)
         prepared_images.append(img_path)
 
         audio_url = seg.get("audio_url", "").strip()
@@ -240,7 +355,7 @@ def process_job(job):
         else:
             synthesize_voice(text, wav_path)
 
-        dur = render_kenburns_segment(img_path, wav_path, clip_path, idx)
+        dur = render_animated_segment(img_path, wav_path, clip_path, idx, seg)
         total_duration += dur
         segment_clips.append(clip_path)
 
@@ -270,13 +385,10 @@ def process_job(job):
     else:
         shutil.move(raw_doc, final_doc)
 
-    # Thumbnail (1280x720)
+    # Thumbnail (1280x720) with watermark removed & zero cropping
     thumb_path = os.path.join(WORK_DIR, "thumbnail.jpg")
-    thumb_url = job.get("thumbnail_url")
-    if thumb_url:
-        download_and_prepare_image(thumb_url, thumb_path, target_w=1280, target_h=720)
-    else:
-        download_and_prepare_image(segments[0]["image_url"], thumb_path, target_w=1280, target_h=720)
+    thumb_url = job.get("thumbnail_url") or segments[0]["image_url"]
+    download_and_prepare_image(thumb_url, thumb_path, target_w=1280, target_h=720, clean_watermark=True)
 
     main_meta_path = os.path.join(WORK_DIR, "main_meta.json")
     with open(main_meta_path, "w", encoding="utf-8") as f:
@@ -300,14 +412,14 @@ def process_job(job):
         return None, None
 
     print("\n📤 Uploading Main Documentary to YouTube...", flush=True)
-    ok, main_id, main_url = upload_direct_video(final_doc, main_meta_path, thumb_path=thumb_path)
+    ok, _, main_url = upload_direct_video(final_doc, main_meta_path, thumb_path=thumb_path)
     if not ok or not main_url:
         raise RuntimeError("Main documentary upload failed!")
 
     # Companion YouTube Short with Main Video URL
     short_cfg = job.get("short", {})
     short_mp4 = os.path.join(WORK_DIR, "companion_short.mp4")
-    render_companion_short(short_cfg, prepared_images, main_url, short_mp4)
+    render_companion_short(short_cfg, prepared_images, short_mp4)
 
     short_desc = (
         f"{short_cfg.get('description', '')}\n\n"
@@ -331,7 +443,7 @@ def process_job(job):
         )
 
     print("\n📤 Uploading Companion YouTube Short...", flush=True)
-    ok_s, short_id, short_url = upload_direct_video(short_mp4, short_meta_path)
+    ok_s, _, short_url = upload_direct_video(short_mp4, short_meta_path)
     if not ok_s:
         print("⚠️ Companion Short upload failed, but main documentary succeeded.", flush=True)
 
@@ -351,31 +463,32 @@ def main():
         return
 
     job = pending[0]
-    main_url, short_url = process_job(job)
+    try:
+        main_url, short_url = process_job(job)
 
-    if os.environ.get("DRY_RUN", "").strip().lower() not in ("true", "1", "yes"):
-        pending.pop(0)
-        with open(PENDING_FILE, "w", encoding="utf-8") as f:
-            json.dump(pending, f, ensure_ascii=False, indent=2)
+        if os.environ.get("DRY_RUN", "").strip().lower() not in ("true", "1", "yes"):
+            pending.pop(0)
+            with open(PENDING_FILE, "w", encoding="utf-8") as f:
+                json.dump(pending, f, ensure_ascii=False, indent=2)
 
-        completed = []
-        if os.path.exists(COMPLETED_FILE):
-            with open(COMPLETED_FILE, "r", encoding="utf-8") as f:
-                completed = json.load(f)
-        completed.append(
-            {
-                "id": job.get("id"),
-                "title": job.get("title"),
-                "main_video_url": main_url,
-                "short_url": short_url,
-                "uploaded_at": datetime.now(timezone.utc).isoformat(),
-            }
-        )
-        with open(COMPLETED_FILE, "w", encoding="utf-8") as f:
-            json.dump(completed, f, ensure_ascii=False, indent=2)
+            completed = []
+            if os.path.exists(COMPLETED_FILE):
+                with open(COMPLETED_FILE, "r", encoding="utf-8") as f:
+                    completed = json.load(f)
+            completed.append(
+                {
+                    "id": job.get("id"),
+                    "title": job.get("title"),
+                    "main_video_url": main_url,
+                    "short_url": short_url,
+                    "uploaded_at": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+            with open(COMPLETED_FILE, "w", encoding="utf-8") as f:
+                json.dump(completed, f, ensure_ascii=False, indent=2)
+    finally:
+        cleanup_work_dir()
 
-    if os.path.exists(WORK_DIR):
-        shutil.rmtree(WORK_DIR)
     print("✅ Done!", flush=True)
 
 
