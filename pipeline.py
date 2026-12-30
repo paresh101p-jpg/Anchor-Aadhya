@@ -150,22 +150,25 @@ def make_callout_overlay(callout_text, out_png, width=1920, height=1080):
 
 def download_and_prepare_image(url, out_jpg, target_w=1280, target_h=720, clean_watermark=True):
     raw_path = out_jpg + ".download.jpg"
-    headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"}
-    last_err = None
-    for attempt in range(4):
-        try:
-            resp = requests.get(url, headers=headers, timeout=45)
-            resp.raise_for_status()
-            with open(raw_path, "wb") as f:
-                f.write(resp.content)
-            last_err = None
-            break
-        except Exception as e:
-            last_err = e
-            if attempt < 3:
-                time.sleep(2 * (attempt + 1))
-    if last_err is not None:
-        raise last_err
+    if url and os.path.exists(url):
+        shutil.copyfile(url, raw_path)
+    else:
+        headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"}
+        last_err = None
+        for attempt in range(4):
+            try:
+                resp = requests.get(url, headers=headers, timeout=45)
+                resp.raise_for_status()
+                with open(raw_path, "wb") as f:
+                    f.write(resp.content)
+                last_err = None
+                break
+            except Exception as e:
+                last_err = e
+                if attempt < 3:
+                    time.sleep(2 * (attempt + 1))
+        if last_err is not None:
+            raise last_err
 
     # First remove Google Flow watermark on original uncropped image
     if clean_watermark:
@@ -221,8 +224,8 @@ def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
     if callout:
         make_callout_overlay(callout, callout_png)
         fc = (
-            f"[0:v]scale=2240:1260,{zp},vignette=PI/5,fade=t=in:st=0:d=0.35,fade=t=out:st={fade_out_st:.2f}:d=0.35[base];"
-            f"[2:v]format=rgba,fade=t=in:st=0.4:d=0.4:alpha=1,fade=t=out:st={max(0.5, dur-0.6):.2f}:d=0.4:alpha=1[ov];"
+            f"[0:v]scale=1280:720,{zp},fade=t=in:st=0:d=0.3,fade=t=out:st={fade_out_st:.2f}:d=0.3[base];"
+            f"[2:v]format=rgba,fade=t=in:st=0.35:d=0.35:alpha=1,fade=t=out:st={max(0.5, dur-0.55):.2f}:d=0.35:alpha=1[ov];"
             f"[base][ov]overlay=0:0,format=yuv420p[vout]"
         )
         cmd = [
@@ -232,18 +235,18 @@ def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
             "-loop", "1", "-t", f"{dur:.3f}", "-i", callout_png,
             "-filter_complex", fc,
             "-map", "[vout]", "-map", "1:a",
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+            "-c:v", "libx264", "-preset", "ultrafast", "-threads", "0", "-crf", "24",
             "-c:a", "aac", "-b:a", "192k",
             "-shortest", out_mp4,
         ]
     else:
-        vf = f"scale=2240:1260,{zp},vignette=PI/5,fade=t=in:st=0:d=0.35,fade=t=out:st={fade_out_st:.2f}:d=0.35,format=yuv420p"
+        vf = f"scale=1280:720,{zp},fade=t=in:st=0:d=0.3,fade=t=out:st={fade_out_st:.2f}:d=0.3,format=yuv420p"
         cmd = [
             "ffmpeg", "-y",
             "-loop", "1", "-i", img_path,
             "-i", wav_path,
             "-vf", vf,
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+            "-c:v", "libx264", "-preset", "ultrafast", "-threads", "0", "-crf", "24",
             "-c:a", "aac", "-b:a", "192k",
             "-shortest", out_mp4,
         ]
@@ -344,9 +347,9 @@ def process_job(job):
 
     for idx, seg in enumerate(segments):
         text = seg.get("text", "").strip()
-        img_url = seg.get("image_url", "").strip()
+        img_url = (seg.get("image_path") or seg.get("image_url") or "").strip()
         if not text or not img_url:
-            raise ValueError(f"Segment {idx} missing text or image_url!")
+            raise ValueError(f"Segment {idx} missing text or image_path/image_url!")
 
         img_path = os.path.join(WORK_DIR, "images", f"seg_{idx:03d}.jpg")
         wav_path = os.path.join(WORK_DIR, "audio", f"seg_{idx:03d}.wav")
@@ -400,7 +403,7 @@ def process_job(job):
 
     # Thumbnail (1280x720) with watermark removed & zero cropping
     thumb_path = os.path.join(WORK_DIR, "thumbnail.jpg")
-    thumb_url = job.get("thumbnail_url") or segments[0]["image_url"]
+    thumb_url = job.get("thumbnail_path") or job.get("thumbnail_url") or (segments[0].get("image_path") or segments[0].get("image_url"))
     download_and_prepare_image(thumb_url, thumb_path, target_w=1280, target_h=720, clean_watermark=True)
 
     main_meta_path = os.path.join(WORK_DIR, "main_meta.json")
