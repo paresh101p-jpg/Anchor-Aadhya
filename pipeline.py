@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import json
+import hashlib
 import asyncio
 import shutil
 import subprocess
@@ -450,6 +451,38 @@ def process_job(job):
     return main_url, short_url
 
 
+def normalize_text(s):
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", str(s or "").lower())).strip()
+
+
+def compute_script_hash(job):
+    joined = " ".join(normalize_text(seg.get("text", "")) for seg in job.get("script_segments", []))
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+def check_duplicates(job, completed):
+    """Hard guardrail: blocks any duplicate topic, image URL, or script/voiceover."""
+    job_id = str(job.get("id", "")).strip().lower()
+    title_norm = normalize_text(job.get("title", ""))
+    script_hash = compute_script_hash(job)
+    new_imgs = {seg.get("image_url", "").strip() for seg in job.get("script_segments", []) if seg.get("image_url")}
+    if job.get("thumbnail_url"):
+        new_imgs.add(job["thumbnail_url"].strip())
+
+    for prev in completed:
+        if job_id and job_id == str(prev.get("id", "")).strip().lower():
+            return f"Duplicate topic ID blocked: {job_id}"
+        if title_norm and title_norm == normalize_text(prev.get("title", "")):
+            return f"Duplicate topic title blocked: {job.get('title')}"
+        if script_hash and script_hash == prev.get("script_hash"):
+            return "Duplicate script/voiceover blocked (already used in a previous video)!"
+        prev_imgs = set(prev.get("image_urls", []))
+        reused = new_imgs.intersection(prev_imgs)
+        if reused:
+            return f"Duplicate image URL(s) blocked ({len(reused)} reused images found)!"
+    return None
+
+
 def main():
     if not os.path.exists(PENDING_FILE):
         print("No queue/pending_jobs.json found. Exiting cleanly.")
@@ -462,7 +495,20 @@ def main():
         print("📭 Queue is empty (0 pending jobs). Nothing to render today.")
         return
 
+    completed = []
+    if os.path.exists(COMPLETED_FILE):
+        with open(COMPLETED_FILE, "r", encoding="utf-8") as f:
+            completed = json.load(f)
+
     job = pending[0]
+    dup_reason = check_duplicates(job, completed)
+    if dup_reason:
+        print(f"🛑 [DUPLICATE BLOCKED] {dup_reason}", flush=True)
+        pending.pop(0)
+        with open(PENDING_FILE, "w", encoding="utf-8") as f:
+            json.dump(pending, f, ensure_ascii=False, indent=2)
+        return
+
     try:
         main_url, short_url = process_job(job)
 
@@ -471,14 +517,16 @@ def main():
             with open(PENDING_FILE, "w", encoding="utf-8") as f:
                 json.dump(pending, f, ensure_ascii=False, indent=2)
 
-            completed = []
-            if os.path.exists(COMPLETED_FILE):
-                with open(COMPLETED_FILE, "r", encoding="utf-8") as f:
-                    completed = json.load(f)
+            used_imgs = [seg.get("image_url", "").strip() for seg in job.get("script_segments", []) if seg.get("image_url")]
+            if job.get("thumbnail_url"):
+                used_imgs.append(job["thumbnail_url"].strip())
+
             completed.append(
                 {
                     "id": job.get("id"),
                     "title": job.get("title"),
+                    "script_hash": compute_script_hash(job),
+                    "image_urls": list(dict.fromkeys(used_imgs)),
                     "main_video_url": main_url,
                     "short_url": short_url,
                     "uploaded_at": datetime.now(timezone.utc).isoformat(),
