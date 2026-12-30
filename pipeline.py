@@ -148,7 +148,7 @@ def make_callout_overlay(callout_text, out_png, width=1920, height=1080):
     img.save(out_png, "PNG")
 
 
-def download_and_prepare_image(url, out_jpg, target_w=1920, target_h=1080, clean_watermark=True):
+def download_and_prepare_image(url, out_jpg, target_w=1280, target_h=720, clean_watermark=True):
     raw_path = out_jpg + ".download.jpg"
     headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"}
     last_err = None
@@ -204,16 +204,16 @@ def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
     mode = idx % 4
     if mode == 0:
         # Smooth Zoom-In
-        zp = f"zoompan=z='min(zoom+0.0006,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25"
+        zp = f"zoompan=z='min(zoom+0.0006,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps=25"
     elif mode == 1:
         # Smooth Zoom-Out
-        zp = f"zoompan=z='if(lte(zoom,1.0),1.14,max(1.001,zoom-0.0006))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25"
+        zp = f"zoompan=z='if(lte(zoom,1.0),1.14,max(1.001,zoom-0.0006))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps=25"
     elif mode == 2:
         # Pan Left -> Right
-        zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*min(1,on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25"
+        zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*min(1,on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps=25"
     else:
         # Pan Right -> Left
-        zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*(1-min(1,on/{frames}))':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=25"
+        zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*(1-min(1,on/{frames}))':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps=25"
 
     callout = extract_callout_text(seg)
     callout_png = img_path.replace(".jpg", "_callout.png")
@@ -232,7 +232,7 @@ def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
             "-loop", "1", "-t", f"{dur:.3f}", "-i", callout_png,
             "-filter_complex", fc,
             "-map", "[vout]", "-map", "1:a",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
             "-c:a", "aac", "-b:a", "192k",
             "-shortest", out_mp4,
         ]
@@ -243,7 +243,7 @@ def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
             "-loop", "1", "-i", img_path,
             "-i", wav_path,
             "-vf", vf,
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
             "-c:a", "aac", "-b:a", "192k",
             "-shortest", out_mp4,
         ]
@@ -279,7 +279,7 @@ def render_companion_short(short_cfg, image_paths, out_mp4):
         run_cmd(
             [
                 "ffmpeg", "-y", "-loop", "1", "-t", f"{per_img_dur:.3f}", "-i", img,
-                "-vf", vf, "-r", "25", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+                "-vf", vf, "-r", "25", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                 seg_mp4,
             ],
             desc=f"short segment {i}",
