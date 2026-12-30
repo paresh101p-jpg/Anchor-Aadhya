@@ -253,8 +253,8 @@ def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
     frames = max(25, int(round(dur * 25)))
     fade_out_st = max(0.2, dur - 0.35)
 
-    # 4 varied documentary camera motions
-    mode = idx % 4
+    # 6 varied documentary camera motions
+    mode = idx % 6
     if mode == 0:
         # Smooth Zoom-In
         zp = f"zoompan=z='min(zoom+0.0006,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps=25"
@@ -264,9 +264,15 @@ def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
     elif mode == 2:
         # Pan Left -> Right
         zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*min(1,on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps=25"
-    else:
+    elif mode == 3:
         # Pan Right -> Left
         zp = f"zoompan=z='1.10':x='(iw-iw/zoom)*(1-min(1,on/{frames}))':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps=25"
+    elif mode == 4:
+        # Slow Tilt Up + Zoom
+        zp = f"zoompan=z='min(zoom+0.0005,1.12)':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*(1-min(1,on/{frames}))':d={frames}:s=1280x720:fps=25"
+    else:
+        # Slow Tilt Down + Zoom
+        zp = f"zoompan=z='min(zoom+0.0005,1.12)':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*min(1,on/{frames})':d={frames}:s=1280x720:fps=25"
 
     callout = extract_callout_text(seg)
     callout_png = img_path.replace(".jpg", "_callout.png")
@@ -276,7 +282,7 @@ def render_animated_segment(img_path, wav_path, out_mp4, idx, seg):
         fc = (
             f"[0:v]scale=1280:720,{zp},fade=t=in:st=0:d=0.3,fade=t=out:st={fade_out_st:.2f}:d=0.3[base];"
             f"[2:v]format=rgba,fade=t=in:st=0.35:d=0.35:alpha=1,fade=t=out:st={max(0.5, dur-0.55):.2f}:d=0.35:alpha=1[ov];"
-            f"[base][ov]overlay=0:0,format=yuv420p[vout]"
+            f"[base][ov]overlay=x='if(lt(t,0.75),-180*(1-t/0.75),0)':y=0,format=yuv420p[vout]"
         )
         cmd = [
             "ffmpeg", "-y",
