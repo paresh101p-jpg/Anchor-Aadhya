@@ -1,0 +1,76 @@
+name: Anchor Aadhya Documentary & Short Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      privacy_status:
+        description: 'YouTube Privacy Status (public or unlisted)'
+        required: false
+        default: 'public'
+        type: choice
+        options:
+          - public
+          - unlisted
+      dry_run:
+        description: 'Render without uploading to YouTube'
+        required: false
+        default: false
+        type: boolean
+
+  schedule:
+    - cron: '30 12 * * *' # Daily at 06:00 PM IST (12:30 UTC)
+
+concurrency:
+  group: aadhya-doc-publisher
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build 10+ Min Documentary + Companion Short & Upload to YouTube
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Python Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Documentary & Short Pipeline
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+          YOUTUBE_PRIVACY_STATUS: ${{ inputs.privacy_status || 'public' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          set -o pipefail
+          python -u pipeline.py 2>&1 | tee run_pipeline.log
+
+      - name: Cleanup & Commit Queue State
+        if: always()
+        run: |
+          rm -rf work metadata_*.json run_pipeline.log
+          git config user.name "Anchor Aadhya Bot"
+          git config user.email "bot@anchoraadhya.com"
+          git add queue/pending_jobs.json queue/completed_jobs.json
+          git diff --cached --quiet || git commit -m "Update documentary job queue [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin master || { git rebase --abort || true; git pull --rebase origin master || true; }
+            git push origin master && break || sleep 3
+          done

@@ -1,61 +1,19 @@
-# Video & Audio Render Output (Generated daily)
+# Ephemeral render & work files
+work/
 *.mp4
 *.mp3
 !assets/bgm.mp3
 *.wav
+*.srt
 *.tmp
-tv_scenes_list.txt
+*.log
+metadata_*.json
 
-# Engine Temporary Folders
-engine_3d/renders/
-engine_3d/temp_audio/
-engine_3d/review/
-engine_3d/data/
-engine/renders/
-engine/temp_audio/
-engine/review/
-engine/data/
-engine/media/
-metadata_short.json
-run_debug.log
-
-# Temporary Motion Graphics Assets
-tv_scene_*
-plate_*
-bullet*
-scene1_*
-temp_*
-
-# Python Cache
+# Python cache
 __pycache__/
 *.pyc
 
-# Sensitive Local OAuth Credentials (Use GitHub Secrets in Cloud!)
+# Sensitive local OAuth credentials (use GitHub Secrets in cloud)
 client_secret.json
 youtube_token.json
-
-# Temporary Test Scripts & Sample Renders
-test_*
-check_*
-get_*
-sample_*
-short_*
-shorts_*
-fact1_*
-fact2_*
-fact3_*
-anchor_crop_*
-pollinations_*
-inspect_*
-Thumbnail_*.jpg
-YOUTUBE_METADATA_*
-preview_*
-metadata_*
-trigger_workflow.ps1
-verify_code.py
-list_models.py
- 
 update_github_secret.py
-fetch_run48_log.py
-save_log.py
-
