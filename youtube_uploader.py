@@ -173,11 +173,23 @@ def upload_direct_video(video_path, meta_path, thumb_path=None):
 
     if thumb_path and os.path.exists(thumb_path):
         try:
+            upload_thumb = thumb_path
+            if os.path.getsize(thumb_path) > 1_900_000 or not thumb_path.lower().endswith((".jpg", ".jpeg")):
+                from PIL import Image
+                upload_thumb = thumb_path + ".yt.jpg"
+                with Image.open(thumb_path) as im:
+                    im = im.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS)
+                    for q in (90, 82, 74, 65, 55):
+                        im.save(upload_thumb, "JPEG", quality=q, optimize=True)
+                        if os.path.getsize(upload_thumb) <= 1_900_000:
+                            break
             youtube.thumbnails().set(
                 videoId=video_id,
-                media_body=MediaFileUpload(thumb_path, mimetype="image/jpeg"),
+                media_body=MediaFileUpload(upload_thumb, mimetype="image/jpeg"),
             ).execute()
             print("  --> [SUCCESS] Custom Thumbnail Attached!", flush=True)
+            if upload_thumb != thumb_path and os.path.exists(upload_thumb):
+                os.remove(upload_thumb)
         except Exception as e:
             print(f"  --> [WARNING] Thumbnail upload failed: {e}", flush=True)
 
