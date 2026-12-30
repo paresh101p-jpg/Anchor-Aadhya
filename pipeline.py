@@ -149,7 +149,7 @@ def make_callout_overlay(callout_text, out_png, width=1920, height=1080):
 
 
 def download_and_prepare_image(url, out_jpg, target_w=1920, target_h=1080, clean_watermark=True):
-    raw_path = out_jpg + ".download"
+    raw_path = out_jpg + ".download.jpg"
     headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"}
     last_err = None
     for attempt in range(4):
