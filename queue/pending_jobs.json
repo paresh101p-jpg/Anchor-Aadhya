@@ -1,1 +1,279 @@
-[]
+[
+  {
+    "id": "2026-12-31-dark-energy-little-red-dots-jwst-desi",
+    "title": "Dark Energy Aur 'Little Red Dots': Kya Universe Ke Niyam Tut Rahe Hain? | Anchor Aadhya",
+    "description": "Kya humare poore universe ko phailane wali sabse badi taqat — Dark Energy — ab kamzor pad rahi hai? Aur James Webb Space Telescope (JWST) ko shuruati universe mein woh rahasyamayi 'Little Red Dots' kyun dikhe jinhein wahan hona hi nahi chahiye tha?\n\nIs fact-verified documentary mein Anchor Aadhya ke saath jaaniye:\n- Dark Energy (68%), Dark Matter (27%) aur normal matter (5%) ka asli raaz\n- DESI DR2 (Dark Energy Spectroscopic Instrument) ke chaunka dene wale 3σ–4σ results\n- Kya Einstein ka Cosmological Constant (Λ) aur ΛCDM model tut raha hai?\n- JWST ke 'Little Red Dots' aur 2026 ki sabse badi khoj: 'Black Hole Stars' (BH*)\n- Record-breaking CW-LRD-z10 (Big Bang ke sirf 400-500 million saal baad!)\n- 'Impossible' early galaxies aur supermassive black holes ka asli sach\n\n#AnchorAadhya #DarkEnergy #JWST #DESI #LittleRedDots #SpaceMystery #Cosmology #HindiDocumentary #BlackHoleStars",
+    "tags": [
+      "Anchor Aadhya",
+      "Dark Energy",
+      "Little Red Dots",
+      "JWST",
+      "James Webb Space Telescope",
+      "DESI",
+      "Cosmology",
+      "Black Hole Stars",
+      "Big Bang",
+      "Hindi Documentary",
+      "Space Facts"
+    ],
+    "category_id": "27",
+    "privacy_status": "public",
+    "voice_engine": "gemini_tts",
+    "voice_style": "natural warm expressive Indian female documentary narrator",
+    "thumbnail_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/thumbnail.png",
+    "script_segments": [
+      {
+        "index": 0,
+        "text": "Zara sochiye... agar main aapse kahun ki jis formula par pichhle pachchees saal se poori duniya ke scientists ankh band karke bharosa kar rahe the, shayad usmein ek bahut badi darar aa chuki hai? Aur yeh darar kisi chhoti si lab mein nahi, balki poore universe ko chalane wale sabse bade niyam mein dikhi hai!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_000.png",
+        "highlight": "Universe Mein Darar!"
+      },
+      {
+        "index": 1,
+        "text": "Ek taraf James Webb Space Telescope ne space ke itne gehre hisse mein jhank kar aise nanhe lal bindu — jinhein 'Little Red Dots' kaha jata hai — dhoondh nikale hain, jinhein wahan hona hi nahi chahiye tha. Aur dusri taraf DESI naam ke mega sky-map ne aisa sanket diya hai ki shayad Dark Energy waqt ke saath kamzor pad rahi hai!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_001.png",
+        "highlight": "JWST Aur DESI!"
+      },
+      {
+        "index": 2,
+        "text": "Kya sach mein humare universe ki sabse badi kahani — Big Bang ke baad ki duniya — ab dobara likhni padegi? Aaj is documentary mein hum 100 percent verified science ke saath samjhenge Dark Energy aur Little Red Dots ka woh raaz, jisne poori duniya ke astrophysicists ko hairan kar rakha hai.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_002.png",
+        "highlight": "Science Ki Sabse Badi Paheli"
+      },
+      {
+        "index": 3,
+        "text": "Is kahani ko samajhne ke liye sabse pehle humein jaanna hoga ki humara universe aakhir bana kis cheez se hai. Aap jo kuch bhi dekhte hain — suraj, chaand, taare, dharti, aur yahan tak ki humara khud ka shareer — yeh sab milkar poore universe ka sirf paanch percent hissa hai!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_003.png",
+        "highlight": "Sirf 5% Normal Matter"
+      },
+      {
+        "index": 4,
+        "text": "Baaki lagbhag sattaais percent hissa hai 'Dark Matter' — ek aisa adrishya padarth jo roshni nahi chhodta, par apni gravity se galaxies ko tootne se bachaye rakhta hai. Aur bacha hua lagbhag adsath percent — yaani poore universe ka sabse bada hissa — woh hai ek rahasyamayi taqat jise hum 'Dark Energy' kehte hain.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_004.png",
+        "highlight": "68% Dark Energy!"
+      },
+      {
+        "index": 5,
+        "text": "1998 se pehle scientists ko lagta tha ki gravity ki wajah se universe ke phailne ki raftaar dheere-dheere kam ho rahi hogi. Lekin jab door ke exploding stars — yaani Type Ia supernovae — ko napa gaya, toh ek aisa natija aaya jisne physics ki duniya hila di: universe dheema nahi, balki aur tez raftaar se phail raha tha!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_005.png",
+        "highlight": "1998 Ka Shocking Twist"
+      },
+      {
+        "index": 6,
+        "text": "Is tez phailav ke peeche jo adrishya dhakka kaam kar raha tha, usse naam diya gaya Dark Energy. Aur ise samjhane ke liye scientists ne Albert Einstein ka purana idea wapas nikala — Cosmological Constant, jise Lambda kaha jata hai.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_006.png",
+        "highlight": "Einstein Ka Lambda (Λ)"
+      },
+      {
+        "index": 7,
+        "text": "Aasaan bhasha mein, standard model — jise Lambda-CDM kaha jata hai — yeh manta hai ki Dark Energy bilkul ek jaisi rehti hai. Physics ki bhasha mein iska parameter w barabar minus ek maana jata hai. Yaani chahe aaj ho ya das arab saal pehle, Dark Energy ki taqat kabhi nahi badalti.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_007.png",
+        "highlight": "Constant Force: w = -1"
+      },
+      {
+        "index": 8,
+        "text": "Pichhle kareeb do dashakon tak yeh model bilkul perfect lag raha tha. Lekin scientist hamesha ek sawal poochhte rahe: kya Dark Energy sach mein ek pathar ki lakeer ki tarah fixed hai, ya phir yeh waqt ke saath badal rahi hai?",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_008.png",
+        "highlight": "Fixed Ya Badal Rahi?"
+      },
+      {
+        "index": 9,
+        "text": "Isi sawal ka jawab dhoondhne ke liye banaya gaya ek shandaar hathiyaar — DESI, yaani Dark Energy Spectroscopic Instrument. America ke Arizona mein Mayall Telescope par laga yeh instrument ek saath hazaaron galaxies ki roshni ko pakadkar itihaas ka sabse bada 3D universe map bana raha hai.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_009.png",
+        "highlight": "DESI Mega Sky-Map"
+      },
+      {
+        "index": 10,
+        "text": "DESI gyaarah arab saal purane universe ka itihaas naapta hai — aur iske liye woh Baryon Acoustic Oscillations, yaani BAO ka istemal karta hai. Yeh shuruati universe ki woh dhvani tarangein hain jo galaxies ke beech ek cosmic scale yaani ruler ki tarah kaam karti hain.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_010.png",
+        "highlight": "11 Arab Saal Ka Map"
+      },
+      {
+        "index": 11,
+        "text": "Aur jab DESI Data Release 2 ke natije samne aaye, toh astronomy ki duniya mein halchal mach gayi! Akela DESI ka data standard model ke kaafi kareeb tha, lekin jab use dusre bade datasets ke saath milaya gaya — toh tasveer badal gayi.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_011.png",
+        "highlight": "DESI DR2 Ka Jhatka!"
+      },
+      {
+        "index": 12,
+        "text": "Jab DESI ke BAO map ko Cosmic Microwave Background data — jaise Planck aur ACT — aur Type Ia supernovae datasets — jaise DES-Y5, Pantheon+ aur Union3 — ke saath joda gaya, toh data ne ek chaunka dene wala ishara diya: shayad Dark Energy constant nahi hai!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_012.png",
+        "highlight": "Naya Sanket Mila!"
+      },
+      {
+        "index": 13,
+        "text": "Dynamic dark energy models mein aisa laga ki Dark Energy ka dhakka shuruati universe mein zyada tez tha, aur ab waqt ke saath dheere-dheere kamzor — yaani weaken — ho raha hai! Agar yeh sach sabit hua, toh iska matlab hai ki universe ka bhavishya waisa nahi hoga jaisa hum soch rahe the.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_013.png",
+        "highlight": "Kamzor Hoti Dark Energy?"
+      },
+      {
+        "index": 14,
+        "text": "Lekin yahan ek bahut zaroori fact-check! Kya scientists ne elaan kar diya hai ki Lambda-CDM model poori tarah galat hai? Nahi! Science mein kisi bhi naye daave ko 'final discovery' manne ke liye five-sigma ka gold standard chahiye hota hai.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_014.png",
+        "highlight": "5-Sigma Rule Kya Hai?"
+      },
+      {
+        "index": 15,
+        "text": "DESI DR2 aur supernova datasets ko milane par yeh sanket lagbhag teen sigma se chaar sigma ke beech aata hai — jo bahut mazboot aur exciting hint hai, lekin five-sigma se thoda neeche. Yani asli faisla abhi baaki hai, aur aane wale saalon ka data sab saaf kar dega.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_015.png",
+        "highlight": "3σ Se 4σ Tak Ka Hint"
+      },
+      {
+        "index": 16,
+        "text": "Lekin asli khel toh tab aur gehra ho gaya... jab dharti se lagbhag pandrah lakh kilometer door tair rahe James Webb Space Telescope ne apni nazar universe ke bachpan par daali. Aur wahan use woh cheez dikhi, jisne saare textbooks ko challenge kar diya!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_016.png",
+        "highlight": "Asli Khel Ab Shuru!"
+      },
+      {
+        "index": 17,
+        "text": "James Webb ki deep images mein hazaaron ajeeb, behad chhote aur chamakdar lal bindu dikhne lage. Astronomers ne inhein pyar se ek simple sa naam diya — 'Little Red Dots', yaani LRDs. Lekin inke nanhe naam par mat jaiyega!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_017.png",
+        "highlight": "Little Red Dots (LRDs)"
+      },
+      {
+        "index": 18,
+        "text": "Yeh Little Red Dots Big Bang ke sirf 600 million se 1.6 billion saal baad maujood the. Inka size humari Milky Way galaxy ke muqable behad chhota hai — kabhi-kabhi sirf kuch hi percent! Par itni chhoti si jagah mein itni zyada roshni aur energy bhari thi ki sab dang reh gaye.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_018.png",
+        "highlight": "Chhota Size, Bhayankar Power"
+      },
+      {
+        "index": 19,
+        "text": "Aur sabse bada suspense? Yeh Little Red Dots aaj ke modern universe mein kahin dikhayi nahi dete! Yeh sirf universe ke shuruati daur mein achanak paida hue, aur phir waqt guzarne ke saath jaise hawa mein gayab ho gaye!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_019.png",
+        "highlight": "Achanak Gayab Ho Gaye!"
+      },
+      {
+        "index": 20,
+        "text": "Shuru mein scientists do camps mein bant gaye. Ek camp ka kehna tha ki yeh behad dense, taaron se bhare nanhe galaxies hain. Dusre camp ka manna tha ki inke beech mein tezi se badhte hue supermassive black holes, yaani Active Galactic Nuclei chhupe hain.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_020.png",
+        "highlight": "Stars Ya Black Holes?"
+      },
+      {
+        "index": 21,
+        "text": "Par dono hi theories mein ek badi kami thi! Agar yeh normal black holes hote, toh inse khatarnak X-rays nikalni chahiye thi aur inki chamak mein utar-chadhav hona chahiye tha. Lekin kai Little Red Dots mein X-rays lagbhag gayab thin!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_021.png",
+        "highlight": "X-Rays Gayab Thin!"
+      },
+      {
+        "index": 22,
+        "text": "Isi beech 2025 aur 2026 ke dauran RUBIES aur GLIMPSE jaise mega surveys se aise clues mile, jinhone ek bilkul nayi aur mind-blowing theory ko janm diya — 'Black Hole Stars', jise science ki bhasha mein BH-star kaha ja raha hai!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_022.png",
+        "highlight": "2026 Ki Khoj: Black Hole Stars"
+      },
+      {
+        "index": 23,
+        "text": "Zara is ajeeb cosmic creature ki kalpana kijiye: ek aisa object jiske beech mein humare suraj se lagbhag ek lakh guna bhari black hole baitha hai — aur uske charon taraf lagbhag humare poore solar system jitna bada, ghana gas ka badal lipta hua hai!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_000.png",
+        "highlight": "Solar System Jitna Bada Gola"
+      },
+      {
+        "index": 24,
+        "text": "Normal taare nuclear fusion ki wajah se chamakte hain, lekin in Black Hole Stars ki taqat unke andar chhupe us bhookhe black hole ki gravity se aati hai! Bahar se dekhne par yeh ek vishal lal taare jaisa lagta hai, par iska dil ek monster black hole hai.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_001.png",
+        "highlight": "Gravity Se Chamakne Wala Tara"
+      },
+      {
+        "index": 25,
+        "text": "Yeh khoj itni badi kyun hai? Kyunki saalon se scientist is paheli mein uljhe the ki Big Bang ke sirf kuch hi sau million saal baad karodon-arabon suraj jitne bhari supermassive black holes itni jaldi kaise ban gaye! Black Hole Stars unka missing link ho sakte hain.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_002.png",
+        "highlight": "Missing Link Mil Gaya?"
+      },
+      {
+        "index": 26,
+        "text": "Aur 2026 ke aakhir tak toh James Webb ne time machine ko aur bhi peeche ghuma diya! Astronomers ne CW-LRD-z10 naam ke ek aur record-breaking Little Red Dot ki pehchan ki — jo redshift z barabar 10.36 par sthit hai.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_003.png",
+        "highlight": "CW-LRD-z10 Record!"
+      },
+      {
+        "index": 27,
+        "text": "Iska seedha matlab hai ki yeh object Big Bang ke sirf 400 se 500 million saal baad hi maujood tha! Tab humara universe kisi nanhe shishu jaisa tha — phir bhi wahan aisi chamakdar aur taqatwar sanrachnayein ban chuki thin.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_004.png",
+        "highlight": "400-500 Million Saal Baad"
+      },
+      {
+        "index": 28,
+        "text": "Lekin baat sirf Little Red Dots tak hi seemit nahi hai. James Webb ne shuruati universe mein kuch aise vishal galaxies bhi dekhe jinhein media mein 'Impossible Early Galaxies' kaha jane laga — kyunki unka ban jana purane models ke hisab se bahut jaldi tha.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_005.png",
+        "highlight": "Impossible Early Galaxies"
+      },
+      {
+        "index": 29,
+        "text": "Jaise ki agar aap kisi nursery school mein jayein aur wahan aapko ek poora bada young adult mil jaye! Purane computer simulations kehte the ki itne bade galaxies banane mein arabon saal lagne chahiye, lekin cosmic dawn ke galaxies ne yeh race bahut tezi se jeeti.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_006.png",
+        "highlight": "Itni Tez Growth Kaise?"
+      },
+      {
+        "index": 30,
+        "text": "Ab sawal uthta hai ki purane models aur black holes ke Eddington limit jaise niyamon ka kya? Aakhir woh itni tezi se bade kaise hue? Aaj scientists ke paas do sabse taqatwar ideas hain jo is puzzle ko suljhane ki koshish kar rahe hain.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_007.png",
+        "highlight": "Do Naye Powerful Ideas"
+      },
+      {
+        "index": 31,
+        "text": "Pehla idea hai 'Heavy Seeds'! Yani shuruati black holes kisi chhote mare hue taare se nahi, balki vishal, ghane gas clouds ke seedhe collapse hone se paida hue — aur janm ke waqt hi unka wazan hazaaron suraj ke barabar tha!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_008.png",
+        "highlight": "Heavy Seeds Theory"
+      },
+      {
+        "index": 32,
+        "text": "Dusra idea hai 'Super-Eddington Accretion'. Aam taur par jab black hole bahut tezi se gas khata hai, toh garmi aur radiation use bahar dhakel deti hai. Lekin shuruati dense universe mein black holes ne shayad is speed limit ko tod kar gas nigli!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_009.png",
+        "highlight": "Speed Limit Todi!"
+      },
+      {
+        "index": 33,
+        "text": "Aur rahi baat 'impossible' early galaxies ki — COSMOS-Web jaise bade surveys aur gehre spectra ne dikhaya ki shuruati universe mein star formation humare sochne se kahin zyada chaotic, turbulent aur efficient tha. Yani wahan taare jaldi aur tez ban rahe the.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_010.png",
+        "highlight": "Tez Star Formation"
+      },
+      {
+        "index": 34,
+        "text": "Toh ab sabse bada sawal: kya in sab khojon ka matlab yeh hai ki Big Bang theory galat thi? Bilkul nahi! Social media par kai baar headlines bada-chadhakar likh di jati hain, lekin asli science thodi shant aur zyada gehri hoti hai.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_011.png",
+        "highlight": "Kya Big Bang Galat Tha?"
+      },
+      {
+        "index": 35,
+        "text": "Universe ka phailav, Cosmic Microwave Background aur Einstein ki General Relativity aaj bhi mazbooti se khade hain. Jo cheez tut rahi hai, woh humare purane aasaan assumptions hain! Science ka asli jadoo yahi hai — jab naye saboot aate hain, toh hum apni samajh ko update karte hain.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_012.png",
+        "highlight": "Asli Science Ka Jadoo"
+      },
+      {
+        "index": 36,
+        "text": "Aane wale kuch hi saalon mein NASA ka Nancy Grace Roman Space Telescope, ESA ka Euclid mission aur DESI ke naye data releases humein yeh saaf bata denge ki kya Dark Energy sach mein badal rahi hai — aur Black Hole Stars ka asli sach kya hai.",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_013.png",
+        "highlight": "Agle Mission Tayyar Hain!"
+      },
+      {
+        "index": 37,
+        "text": "Zara sochiye... hum insaan is chhoti si neeli dharti par baithkar 13 arab saal peeche ke taaron ki roshni padh rahe hain, aur universe ke sabse bade niyamon ko samajhne ki koshish kar rahe hain. Yeh humare samay ka sabse romanchak daur hai!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_014.png",
+        "highlight": "13 Arab Saal Ka Safar"
+      },
+      {
+        "index": 38,
+        "text": "Agar aapko Dark Energy aur Little Red Dots ki yeh fact-verified kahani pasand aayi, toh video ko like zaroor karein. Aur comment mein batayein — aapko kya lagta hai, kya future mein humein Dark Energy ki koi bilkul nayi theory milegi?",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_015.png",
+        "highlight": "Comment Mein Batayein!"
+      },
+      {
+        "index": 39,
+        "text": "Aise hi gehre, sachche aur fact-checked space aur science documentaries ke liye Anchor Aadhya ko subscribe karna na bhulein. Aasman ki taraf dekhte rahiye, sawal poochhte rahiye... milte hain agli romanchak kahani mein!",
+        "image_path": "assets/jobs/2026-12-31-dark-energy-little-red-dots-jwst-desi/seg_016.png",
+        "highlight": "Milte Hain Agli Kahani Mein!"
+      }
+    ],
+    "short": {
+      "title": "Dark Energy Kamzor? JWST Ke 'Little Red Dots' Ka Raaz! #Shorts",
+      "description": "DESI DR2 aur James Webb Space Telescope ne space science mein halchal macha di hai! Janiye Dark Energy aur Black Hole Stars ka asli sach.",
+      "tags": [
+        "Anchor Aadhya",
+        "Shorts",
+        "Dark Energy",
+        "JWST",
+        "Little Red Dots"
+      ],
+      "hook_text": "Kya universe ke sabse bade niyam tut rahe hain? DESI DR2 ke naye map aur supernova data ne aisa sanket diya hai ki shayad 68 percent universe ko chalane wali Dark Energy waqt ke saath kamzor pad rahi hai! Aur upar se James Webb Space Telescope ko Big Bang ke sirf 400 se 500 million saal baad rahasyamayi 'Little Red Dots' dikhe — jinhone 'Black Hole Stars' jaisi bilkul nayi khoj ko janm diya! Is kahani ka sabse bada raaz aur poora 10 minute ka video dekhne ke liye description aur pinned comment mein link par click karein!"
+    }
+  }
+]
