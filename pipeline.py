@@ -89,11 +89,28 @@ def _gemini_tts_save(text, out_wav):
             }
         }
     }
-    resp = requests.post(url, json=payload, timeout=60)
-    resp.raise_for_status()
-    data = resp.json()
-    part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
-    pcm_bytes = base64.b64decode(part["data"])
+    last_err = None
+    for attempt in range(4):
+        try:
+            resp = requests.post(url, json=payload, timeout=60)
+            if resp.status_code == 429:
+                wait_s = 18 * (attempt + 1)
+                print(f"  ⏳ Gemini TTS 429 rate limit, waiting {wait_s}s (retry {attempt+1}/4)...", flush=True)
+                time.sleep(wait_s)
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+            pcm_bytes = base64.b64decode(part["data"])
+            last_err = None
+            break
+        except Exception as e:
+            last_err = e
+            if attempt < 3:
+                time.sleep(6 * (attempt + 1))
+    if last_err is not None or not pcm_bytes:
+        raise last_err or RuntimeError("Gemini TTS returned empty audio")
+    time.sleep(6)  # stay under free-tier ~10 RPM limit
     raw_pcm = out_wav + ".pcm"
     with open(raw_pcm, "wb") as f:
         f.write(pcm_bytes)
